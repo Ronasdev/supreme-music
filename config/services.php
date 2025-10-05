@@ -31,4 +31,23 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Orange Money Mali Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Configuration pour l'intégration du système de paiement Orange Money Mali
+    | Utilise l'API WebPay d'Orange Money pour traiter les paiements
+    |
+    */
+    'orange_money' => [
+        'client_id' => env('ORANGE_MONEY_CLIENT_ID'),
+        'client_secret' => env('ORANGE_MONEY_CLIENT_SECRET'),
+        'base_url' => env('ORANGE_MONEY_BASE_URL', 'https://api.orange.com'),
+        'callback_url' => env('ORANGE_MONEY_CALLBACK_URL'),
+        'webhook_url' => env('ORANGE_MONEY_WEBHOOK_URL'),
+        'merchant_key' => env('ORANGE_MONEY_MERCHANT_KEY'),
+        'environment' => env('ORANGE_MONEY_ENVIRONMENT', 'sandbox'), // sandbox ou production
+    ],
+
 ];

@@ -92,6 +92,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/payments/{order}', [PaymentController::class, 'show'])->name('payments.show'); // Page de paiement
     Route::post('/payments/{order}/initiate', [PaymentController::class, 'initiate'])->name('payments.initiate'); // Initiation du paiement
     Route::get('/payments/{order}/confirm', [PaymentController::class, 'confirm'])->name('payments.confirm'); // Confirmation du paiement
+    Route::get('/payments/callback', [PaymentController::class, 'callback'])->name('payments.callback'); // Callback Orange Money
+    Route::get('/payments/{order}/status', [PaymentController::class, 'checkStatus'])->name('payments.status'); // Vérification manuelle du statut
 });
 
 // Routes réservées aux administrateurs
