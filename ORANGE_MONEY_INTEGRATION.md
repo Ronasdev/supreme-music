@@ -354,10 +354,21 @@ public function handle($request, Closure $next)
 - Vérifiez les credentials dans `.env`
 - Testez la connectivité vers `https://api.orange.com`
 - Vérifiez que les credentials ne sont pas expirés
+- **IMPORTANT**: Assurez-vous que la requête OAuth2 utilise `asForm()` pour envoyer les données en `application/x-www-form-urlencoded`
+
+**Erreur commune**: `Missing grant_type parameter`
+- Cette erreur indique que les données sont envoyées en JSON au lieu de form-urlencoded
+- Solution: Utilisez `Http::asForm()->withHeaders([...])->post(...)` dans `getAccessToken()`
 
 ```bash
 # Test de connectivité
 curl -v https://api.orange.com/oauth/v3/token
+
+# Test d'authentification avec credentials
+curl -X POST https://api.orange.com/oauth/v3/token \
+  -H "Authorization: Basic VjdMcmNyNjFISWxZcXpFOXpucjczdHU1eVk2YURTM2E6RVVwMXBsYUVQWEczWHZURnBHRUpHaVBjTXR3SnpqcHptODB4b0xxcFBUdEk=" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "grant_type=client_credentials"
 ```
 
 #### 2. Webhook non reçu

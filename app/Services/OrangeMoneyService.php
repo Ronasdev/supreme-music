@@ -49,9 +49,8 @@ class OrangeMoneyService
             $credentials = base64_encode($this->clientId . ':' . $this->clientSecret);
             
             // Effectue la requête d'authentification OAuth2 sur l'endpoint officiel
-            $response = Http::withHeaders([
+            $response = Http::asForm()->withHeaders([
                 'Authorization' => 'Basic ' . $credentials,
-                'Content-Type' => 'application/x-www-form-urlencoded',
                 'Accept' => 'application/json',
             ])->post($this->baseUrl . '/oauth/v3/token', [
                 'grant_type' => 'client_credentials'
