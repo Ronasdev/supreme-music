@@ -105,7 +105,7 @@ class User extends Authenticatable
                     'item_type' => $itemType
                 ]);
             })
-            ->where('status', 'completed') // Uniquement les commandes completées
+            ->where('status', 'paid') // Uniquement les commandes payées
             ->exists();
     }
     
