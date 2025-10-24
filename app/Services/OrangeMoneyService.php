@@ -105,11 +105,12 @@ class OrangeMoneyService
             }
 
             // Prépare les données de la requête selon l'API WebPay
+            // IMPORTANT: L'API est sensible à la casse (case-sensitive)
             $requestData = [
                 'merchant_key' => $this->merchantKey,
                 'currency' => $this->environment === 'production' ? 'XOF' : 'OUV',
-                'order_id' => $paymentData['order_id'],
-                'amount' => $paymentData['amount'], // Déjà formaté en centimes
+                'order_id' => (string) $paymentData['order_id'], // Converti en string pour l'API
+                'amount' => (int) $paymentData['amount'], // Déjà formaté en centimes, s'assure que c'est un entier
                 'return_url' => Config::get('services.orange_money.callback_url'),
                 'cancel_url' => Config::get('services.orange_money.callback_url') . '?status=cancelled',
                 'notif_url' => Config::get('services.orange_money.webhook_url'),
@@ -119,9 +120,9 @@ class OrangeMoneyService
 
             Log::info('Orange Money: Initiation du paiement WebPay', [
                 'endpoint' => $this->getWebPayEndpoint(),
-                'order_id' => $requestData['order_id'],
-                'amount' => $requestData['amount'],
-                'currency' => $requestData['currency']
+                'request_data' => $requestData, // Log complet de toutes les données envoyées
+                'merchant_key_value' => $this->merchantKey,
+                'merchant_key_type' => gettype($this->merchantKey)
             ]);
 
             // Effectue la requête à l'API WebPay
@@ -203,8 +204,8 @@ class OrangeMoneyService
 
             // Prépare les données pour la vérification du statut WebPay
             $requestData = [
-                'order_id' => $orderId,
-                'amount' => $amount,
+                'order_id' => (string) $orderId, // Converti en string pour l'API
+                'amount' => (int) $amount, // S'assure que c'est un entier
                 'pay_token' => $payToken
             ];
 

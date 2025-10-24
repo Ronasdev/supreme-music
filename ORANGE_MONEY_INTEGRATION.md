@@ -371,7 +371,46 @@ curl -X POST https://api.orange.com/oauth/v3/token \
   -d "grant_type=client_credentials"
 ```
 
-#### 2. Webhook non reçu
+#### 2. Erreur "Missing body field" / "Invalid body field"
+
+**Symptôme** : `Missing body field` ou `cannot unmarshal number into Go struct field` ou `Invalid body field`
+
+**Causes possibles** :
+
+**A. Types de données incorrects**
+- L'API Orange Money est stricte sur les types de données
+- `order_id` doit être une **string**, pas un number
+- `amount` doit être un **int**, pas une string
+
+**B. Merchant Key invalide**
+- **Erreur**: `merchant_key wfyrCQ3M5JmG9f8j bad syntax`
+- **Cause**: Le Merchant Key utilisé n'est pas valide ou n'est pas le bon identifiant
+- **IMPORTANT**: Le **Merchant Key** est différent de l'**Application ID**
+- **Solution**: 
+  1. Connectez-vous au portail Orange Developer (https://developer.orange.com)
+  2. Allez dans **My Apps** → Votre application
+  3. Section **Orange Money WebPay** → Copiez le vrai **Merchant Key**
+  4. Mettez à jour `ORANGE_MONEY_MERCHANT_KEY` dans votre `.env`
+  5. Exécutez `php artisan config:clear`
+
+**Solution complète** :
+```php
+// Dans initiatePayment() et checkTransactionStatus()
+$requestData = [
+    'merchant_key' => $this->merchantKey, // IMPORTANT: doit être le vrai Merchant Key de WebPay
+    'order_id' => (string) $paymentData['order_id'], // IMPORTANT: cast en string
+    'amount' => (int) $paymentData['amount'], // IMPORTANT: cast en int
+    // ...
+];
+```
+
+**Détails techniques** :
+- L'API Orange Money backend est en Go et utilise un strict typing
+- `merchant_key` doit être le **Merchant Key WebPay** (différent de l'Application ID)
+- `order_id` attend `string` (ex: "1" pas 1)
+- `amount` attend `int` (ex: 5000 pas "5000")
+
+#### 3. Webhook non reçu
 
 **Symptôme** : Paiements non confirmés automatiquement
 
