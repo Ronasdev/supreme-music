@@ -36,7 +36,7 @@ Cette intégration permet aux utilisateurs de Supreme Music Pro de payer leurs a
 2. **Credentials API** fournis par Orange Mali :
    - Client ID : `V7Lrcr61HIlYqzE9znr73tu5yY6aDS3a`
    - Client Secret : `EUp1plaEPXG3XvTFpGEJGiPcMtwJzjpzm80xoLqpPTtI`
-   - Merchant Key : `wfyrCQ3M5JmG9f8j`
+   - Merchant Key : `28f2cab1`
    - Authorization Header : `Basic VjdMcmNyNjFISWxZcXpFOXpucjczdHU1eVk2YURTM2E6RVVwMXBsYUVQWEczWHZURnBHRUpHaVBjTXR3SnpqcHptODB4b0xxcFBUdEk=`
 
 ### Côté technique
@@ -60,7 +60,7 @@ ORANGE_MONEY_CLIENT_SECRET=EUp1plaEPXG3XvTFpGEJGiPcMtwJzjpzm80xoLqpPTtI
 ORANGE_MONEY_BASE_URL=https://api.orange.com
 ORANGE_MONEY_CALLBACK_URL="${APP_URL}/payments/callback"
 ORANGE_MONEY_WEBHOOK_URL="${APP_URL}/webhook/payments"
-ORANGE_MONEY_MERCHANT_KEY=wfyrCQ3M5JmG9f8j
+ORANGE_MONEY_MERCHANT_KEY=28f2cab1
 ORANGE_MONEY_ENVIRONMENT=sandbox
 ```
 
