@@ -105,11 +105,14 @@ class PaymentController extends Controller
             $phoneNumber = $this->normalizePhoneNumber($request->phone_number);
             
             // Prépare les données de paiement
+            // Note: reference doit être alphanumérique uniquement, max 25 caractères
+            $reference = 'SM' . str_pad($order->id, 6, '0', STR_PAD_LEFT) . substr(time(), -8);
+            
             $paymentData = [
                 'order_id' => $order->id,
                 'amount' => $this->orangeMoneyService->formatAmount($order->total_price), // Convertit en centimes
                 'phone_number' => $phoneNumber,
-                'reference' => 'SUPREME-MUSIC-ORDER-' . $order->id . '-' . time(),
+                'reference' => $reference, // Ex: SM00000412345678 (16 caractères, alphanumérique)
                 'description' => 'Achat musique Supreme Music Pro - Commande #' . $order->id
             ];
 
@@ -160,16 +163,36 @@ class PaymentController extends Controller
                         ]);
                 }
             } else {
-                // Gère les erreurs de l'API Orange Money
+                // Gère les erreurs de l'API Orange Money avec détails complets
                 Log::error('Orange Money: Échec de l\'initiation du paiement WebPay', [
                     'order_id' => $order->id,
                     'error' => $response['error'],
-                    'error_code' => $response['error_code'] ?? null
+                    'error_code' => $response['error_code'] ?? null,
+                    'raw_response' => $response['raw_response'] ?? null
                 ]);
+
+                // Construire un message d'erreur détaillé et explicite
+                $errorMessage = 'Erreur lors de l\'initiation du paiement: ' . $response['error'];
+                
+                // Ajouter le code d'erreur si disponible
+                if (isset($response['error_code'])) {
+                    $errorMessage .= ' (Code: ' . $response['error_code'] . ')';
+                }
+                
+                // Ajouter la description détaillée si disponible dans la réponse brute
+                if (isset($response['raw_response']['description'])) {
+                    $errorMessage .= ' - ' . $response['raw_response']['description'];
+                }
+                
+                // Message spécifique pour l'erreur localhost
+                if (isset($response['raw_response']['description']) && 
+                    stripos($response['raw_response']['description'], 'localhost') !== false) {
+                    $errorMessage .= ' | 💡 Solution: Pour tester en local, utilisez ngrok (https://ngrok.com) pour exposer votre serveur avec une URL publique.';
+                }
 
                 return redirect()->back()
                     ->withInput()
-                    ->with('error', 'Erreur lors de l\'initiation du paiement: ' . $response['error']);
+                    ->with('error', $errorMessage);
             }
                 
         } catch (Exception $e) {

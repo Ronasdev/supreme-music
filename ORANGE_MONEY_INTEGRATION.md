@@ -410,7 +410,37 @@ $requestData = [
 - `order_id` attend `string` (ex: "1" pas 1)
 - `amount` attend `int` (ex: 5000 pas "5000")
 
-#### 3. Webhook non reçu
+#### 3. Erreur "reference bad syntax"
+
+**Symptôme** : `Invalid body field - reference SUPREME-MUSIC-ORDER-4-1761425336 bad syntax`
+
+**Cause** : Le champ `reference` a des contraintes strictes:
+- ❌ **Pas de tirets** (`-`), underscores (`_`), ou caractères spéciaux
+- ❌ Longueur maximale: **20-25 caractères**
+- ✅ Uniquement des **caractères alphanumériques** (A-Z, a-z, 0-9)
+
+**Solution** :
+```php
+// ❌ Mauvais format
+$reference = 'SUPREME-MUSIC-ORDER-' . $order->id . '-' . time();
+// Résultat: SUPREME-MUSIC-ORDER-4-1761425336 (31 caractères, avec tirets)
+
+// ✅ Bon format
+$reference = 'SM' . str_pad($order->id, 6, '0', STR_PAD_LEFT) . substr(time(), -8);
+// Résultat: SM00000461425336 (16 caractères, alphanumérique uniquement)
+```
+
+**Exemples de références valides** :
+- `SM00000161425336` ✅
+- `ORDER123456789` ✅
+- `PAY0000012345` ✅
+
+**Exemples de références invalides** :
+- `SUPREME-MUSIC-ORDER-4-1761425336` ❌ (tirets, trop long)
+- `ORDER_123456` ❌ (underscore)
+- `PAIEMENT#123` ❌ (caractère spécial #)
+
+#### 4. Webhook non reçu
 
 **Symptôme** : Paiements non confirmés automatiquement
 
